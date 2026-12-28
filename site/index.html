@@ -6,36 +6,37 @@
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
 main{max-width:52rem;margin:auto;padding:2rem 1rem}
 h1{font-size:2.2rem;line-height:1.1;margin:0 0 .5rem}p{margin:.3rem 0}.m{color:var(--mute);font-size:.9rem}
-input[type=search],button{font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:4px;padding:.45rem .8rem}
-input[type=search]{box-sizing:border-box;width:100%;margin:1rem 0 .5rem}button{margin:0 .4rem .4rem 0;cursor:pointer}
+input,select,button{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:.45rem .8rem}
+input{box-sizing:border-box;width:100%;margin:1rem 0 .5rem}button{margin:0 .4rem .4rem 0;cursor:pointer}
 button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
 article{border-top:1px solid var(--line);padding:1rem 0}h2{font-size:1.1rem;margin:0}a{color:var(--acc)}
 </style></head><body><main>
 <h1>Fresher data jobs</h1>
-<p>SQL, Excel, BI and Python openings for graduates without B.Tech, CA or MBA.</p>
+<p>Fresher Excel, SQL, BI and Python openings in NCR or remote.</p>
 <p class="m" id="status">Loading jobs…</p>
-<input id="q" type="search" placeholder="Search title, company or city" aria-label="Search jobs">
-<div id="chips"></div><label><input type="checkbox" id="remote"> Remote or work from home only</label><div id="list"></div>
+<input id="q" type="search" placeholder="Search title or company" aria-label="Search jobs">
+<div id="chips"></div>
+<select id="city" aria-label="City"><option value="">All NCR and remote</option><option>Delhi</option><option>Noida</option><option>Greater Noida</option><option>Gurugram</option><option>Ghaziabad</option><option>Faridabad</option><option value="remote">Remote</option></select>
+<div id="list"></div>
 <p class="m">Always confirm eligibility on the full listing. <a style="display:inline-block;min-width:116px;line-height:23px" href="https://www.adzuna.in">Jobs by Adzuna</a></p>
 </main><script>
 const $=id=>document.getElementById(id);let jobs=[],skill="All";
 const el=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e};
 function show(){
-  const q=$("q").value.toLowerCase();
-  const found=jobs.filter(j=>(skill=="All"||j.skills.includes(skill))&&(!$("remote").checked||j.remote)&&`${j.title} ${j.company} ${j.place}`.toLowerCase().includes(q));
-  $("list").replaceChildren(...found.map(j=>{
+  const q=$("q").value.toLowerCase(),c=$("city").value;
+  const found=jobs.filter(j=>(skill=="All"||j.skills.includes(skill))&&(!c||(c=="remote"?j.remote:j.city==c))&&`${j.title} ${j.company}`.toLowerCase().includes(q));
+  $("list").replaceChildren(el("p",`${found.length} jobs shown`,"m"),...found.map(j=>{
     const a=document.createElement("article"),h=el("h2",""),link=el("a",j.title);
     link.href=j.url;link.target="_blank";link.rel="noopener";h.append(link);
     a.append(h,el("p",`${j.company}, ${j.place}`),el("p",`${j.skills.join(", ")}. Posted ${j.date}`,"m"),el("p",j.text,"m"));
     return a}));
-  if(!found.length)$("list").append(el("p","No jobs match. Try another skill or clear the search."));
 }
 ["All","SQL","Excel","BI / Looker","Python"].forEach(s=>{
   const b=el("button",s);b.setAttribute("aria-pressed",s==skill);
-  b.onclick=()=>{skill=s;[...$("chips").children].forEach(c=>c.setAttribute("aria-pressed",c==b));show()};
+  b.onclick=()=>{skill=s;[...$("chips").children].forEach(x=>x.setAttribute("aria-pressed",x==b));show()};
   $("chips").append(b)});
-$("q").oninput=show;$("remote").onchange=show;
+$("q").oninput=show;$("city").onchange=show;
 fetch("jobs.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{
-  jobs=d.jobs;$("status").textContent=`${jobs.length} jobs. Updated ${new Date(d.updated).toLocaleString()}`;show()
+  jobs=d.jobs;$("status").textContent=`Updated ${new Date(d.updated).toLocaleString()}`;show()
 }).catch(()=>$("status").textContent="No job data yet. Run the update workflow, then reload.");
 </script></body></html>
