@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Fresher data jobs</title>
+<style>
+:root{color-scheme:light dark;--bg:#f3f6f4;--fg:#14261f;--mute:#53675e;--line:#c6d3cc;--acc:#146c48}
+@media(prefers-color-scheme:dark){:root{--bg:#101a16;--fg:#e4eee9;--mute:#9db1a7;--line:#2c3f36;--acc:#6fd3a5}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{max-width:52rem;margin:auto;padding:2rem 1rem}
+h1{font-size:2.2rem;line-height:1.1;margin:0 0 .5rem}p{margin:.3rem 0}.m{color:var(--mute);font-size:.9rem}
+input[type=search],button{font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:4px;padding:.45rem .8rem}
+input[type=search]{box-sizing:border-box;width:100%;margin:1rem 0 .5rem}button{margin:0 .4rem .4rem 0;cursor:pointer}
+button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+article{border-top:1px solid var(--line);padding:1rem 0}h2{font-size:1.1rem;margin:0}a{color:var(--acc)}
+</style></head><body><main>
+<h1>Fresher data jobs</h1>
+<p>SQL, Excel, BI and Python openings for graduates without B.Tech, CA or MBA.</p>
+<p class="m" id="status">Loading jobs…</p>
+<input id="q" type="search" placeholder="Search title, company or city" aria-label="Search jobs">
+<div id="chips"></div><label><input type="checkbox" id="remote"> Remote or work from home only</label><div id="list"></div>
+<p class="m">Always confirm eligibility on the full listing. <a style="display:inline-block;min-width:116px;line-height:23px" href="https://www.adzuna.in">Jobs by Adzuna</a></p>
+</main><script>
+const $=id=>document.getElementById(id);let jobs=[],skill="All";
+const el=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e};
+function show(){
+  const q=$("q").value.toLowerCase();
+  const found=jobs.filter(j=>(skill=="All"||j.skills.includes(skill))&&(!$("remote").checked||j.remote)&&`${j.title} ${j.company} ${j.place}`.toLowerCase().includes(q));
+  $("list").replaceChildren(...found.map(j=>{
+    const a=document.createElement("article"),h=el("h2",""),link=el("a",j.title);
+    link.href=j.url;link.target="_blank";link.rel="noopener";h.append(link);
+    a.append(h,el("p",`${j.company}, ${j.place}`),el("p",`${j.skills.join(", ")}. Posted ${j.date}`,"m"),el("p",j.text,"m"));
+    return a}));
+  if(!found.length)$("list").append(el("p","No jobs match. Try another skill or clear the search."));
+}
+["All","SQL","Excel","BI / Looker","Python"].forEach(s=>{
+  const b=el("button",s);b.setAttribute("aria-pressed",s==skill);
+  b.onclick=()=>{skill=s;[...$("chips").children].forEach(c=>c.setAttribute("aria-pressed",c==b));show()};
+  $("chips").append(b)});
+$("q").oninput=show;$("remote").onchange=show;
+fetch("jobs.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{
+  jobs=d.jobs;$("status").textContent=`${jobs.length} jobs. Updated ${new Date(d.updated).toLocaleString()}`;show()
+}).catch(()=>$("status").textContent="No job data yet. Run the update workflow, then reload.");
+</script></body></html>
